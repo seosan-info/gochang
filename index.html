@@ -292,7 +292,7 @@ html.docked .toolbar{top:var(--dock-h,46px)}
 .geobtn[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 5px 14px rgba(31,107,82,.25)}
 .geobtn[aria-pressed="true"] svg{color:#c8ecd8}
 .geobtn[disabled]{opacity:.65;cursor:default}
-.geomsg{font-size:11.8px;color:var(--muted);line-height:1.45;letter-spacing:-.01em}
+.geomsg{font-size:11.8px;color:var(--muted);line-height:1.45;letter-spacing:-.01em;flex:1 1 auto;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .geomsg.warn{color:#a8611a}
 .distb{display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;
   background:#eef4ef;color:#2f6b4f;font-size:11px;font-weight:750;letter-spacing:-.01em;vertical-align:top}
@@ -1511,9 +1511,9 @@ body.lock{overflow:hidden}
 :root{--dock-h:42px}
 /* ── 검색줄 위치버튼·카드 설명 접기 — 2026-12-11 ── */
 .searchrow{flex-wrap:wrap;gap:8px}
-.searchrow .georow{margin-top:0;flex:0 0 auto;gap:0}
+.searchrow .georow{margin-top:0;flex:1 1 100%;min-width:0;gap:0}
 .searchrow .geobtn{height:40px;padding:0 12px;font-size:12.3px;white-space:nowrap}
-.searchrow .geomsg{flex:0 0 100%;margin:2px 0 0}
+.searchrow .geomsg{flex:1 1 auto;min-width:0;margin:2px 0 0}
 .searchrow .geomsg:empty{display:none}
 #list .card p.desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #list .card.dc-open p.desc{display:block;-webkit-line-clamp:unset;overflow:visible}
@@ -2299,8 +2299,8 @@ function parkCard(p){
     </div>
     <p class="addr">${svg('pin')}<span>${p.addr}${jibun}</span></p>
     <dl class="facts">
-      <div><dt>이용</dt><dd>${p.fee}</dd></div>
-      <div><dt>운영</dt><dd>${p.hours}</dd></div>
+      <div><dt>이용</dt><dd>${p.fee || '요금 확인'}</dd></div>
+      <div><dt>운영</dt><dd>${p.hours || '확인 필요'}</dd></div>
     </dl>
     ${feats ? `<div class="badges">${feats}</div>` : ''}
     <p class="desc">${p.desc}</p>
@@ -2318,15 +2318,19 @@ function kidCard(k){
     ? `<span class="badge h3b">${svg('car')}차 ${k.min}분</span>`
     : `<span class="badge h2b">${svg('car')}차 ${k.min}분</span>`;
   const inbadge = k.indoor ? `<span class="badge live">실내·복합몰</span>` : '';
+  /* 원자료에 나이·요금·운영시간이 비어 있는 항목(타 지역 수집분)이 있어도 undefined 를 찍지 않는다 */
+  const age = k.age || '전체';
+  const fee = k.fee || '요금 확인';
+  const hours = k.hours || '확인 필요';
   return `<article class="card" data-cat="kids" data-g="${k.band}" style="--c:${META.kids.c};--tint:${META.kids.tint}">
     <div class="card-top">
       <span class="ico">${svg('kids')}</span>
       <div class="card-id"><h3>${k.n}</h3><span class="chip">${k.region}</span></div>
     </div>
-    <div class="badges">${band}<span class="badge">${k.age}</span><span class="badge">약 ${k.km}km</span>${inbadge}</div>
+    <div class="badges">${band}<span class="badge">${age}</span><span class="badge">약 ${k.km}km</span>${inbadge}</div>
     <dl class="facts">
-      <div><dt>입장</dt><dd>${k.fee}</dd></div>
-      <div><dt>운영</dt><dd>${k.hours}</dd></div>
+      <div><dt>입장</dt><dd>${fee}</dd></div>
+      <div><dt>운영</dt><dd>${hours}</dd></div>
     </dl>
     <p class="desc">${k.desc}</p>
     <div class="acts">
@@ -2823,7 +2827,7 @@ function renderNearby(q){
   }
   const cardOf = o => isKid(o) ? kidCard(o) : placeCard(o);
   const shown = Math.min(LIST_CHUNK, items.length);
-  el.list.innerHTML = `<p class="nearhead">📍 내 위치에서 가까운 순<span class="nc">${items.length}곳</span></p>`
+  el.list.innerHTML = `<p class="nearhead">📍 내 위치에서 가까운 순 <span class="nc">${items.length}곳</span></p>`
     + `<div class="grid">${items.slice(0, shown).map(cardOf).join('')}</div>`
     + (items.length > shown ? `<div class="morewrap" style="margin:14px 0 4px;text-align:center"><button type="button" class="loadmore" style="border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:11px;padding:11px 18px;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:var(--sh1)">${items.length - shown}곳 더 보기 ▾</button></div>` : '');
   const b = el.list.querySelector('.loadmore');
